@@ -2,6 +2,30 @@
 
 [العربية](#العربية) · [English](#english)
 
+## لقطات من المنصة · Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/summary-and-forecast.jpg" width="900" alt="الملخص التنفيذي · Executive summary">
+  <br><sub>الملخص التنفيذي المكتوب من أرقام محققة · Executive summary written from verified numbers</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/alerts.jpg" alt="التنبيهات · Alerts"><br><sub>تنبيهات واضحة بالسبب والتوصية · Alerts with the cause and what to do</sub></td>
+    <td width="50%"><img src="docs/screenshots/data-quality.jpg" alt="جودة البيانات · Data quality"><br><sub>أخطاء البيانات مع أمثلة من السجلات · Data errors with example records</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/data-understanding.jpg" alt="فهم البيانات · Data understanding"><br><sub>فهم كل عمود ودوره، ويمكن تصحيحه · The role of every column, open to correction</sub></td>
+    <td><img src="docs/screenshots/goals-assistant.jpg" alt="الأهداف · Goals"><br><sub>اكتب هدفك بكلماتك والنظام يحلله · Write a goal in your own words</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/cafe-dashboard.jpg" alt="لوحة مقهى · Café dashboard"><br><sub>نفس المنصة على بيانات مقهى · The same platform on café data</sub></td>
+    <td><img src="docs/screenshots/english-hospital-dashboard.jpg" alt="Hospital dashboard in English"><br><sub>لوحة مستشفى بالإنجليزية · A hospital dashboard in English</sub></td>
+  </tr>
+</table>
+
+<sub>البيانات في اللقطات تجريبية بالكامل · All data in the screenshots is synthetic</sub>
+
 ---
 
 <div dir="rtl">
