@@ -1,4 +1,6 @@
-# منصة تحليل البيانات بالوكلاء الذكيين · AI Data Analysis Platform
+# مِجهر · Mijhar
+
+منصة تحليل البيانات بوكلاء الذكاء الاصطناعي · AI-agent data analysis platform
 
 [العربية](#العربية) · [English](#english)
 

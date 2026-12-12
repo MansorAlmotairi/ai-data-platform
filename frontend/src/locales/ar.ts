@@ -1,5 +1,5 @@
 const ar = {
-  app: { title: "منصة تحليل البيانات" },
+  app: { title: "مجهر" },
   nav: { projects: "المشاريع", settings: "الإعدادات", switch: "تغيير اللغة" },
   common: { notFound: "الصفحة غير موجودة", prev: "السابق", next: "التالي", of: "من", close: "إغلاق" },
   status: { new: "جديد", ready: "جاهز للتحليل", analyzing: "جارٍ التحليل", review: "بانتظار المراجعة", done: "مكتمل", failed: "فشل" },

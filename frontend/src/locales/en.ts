@@ -1,7 +1,7 @@
 import type ar from "./ar";
 
 const en: typeof ar = {
-  app: { title: "Data Analysis Platform" },
+  app: { title: "Mijhar" },
   nav: { projects: "Projects", settings: "Settings", switch: "Switch language" },
   common: { notFound: "Page not found", prev: "Previous", next: "Next", of: "of", close: "Close" },
   status: { new: "New", ready: "Ready", analyzing: "Analysing", review: "Awaiting review", done: "Done", failed: "Failed" },

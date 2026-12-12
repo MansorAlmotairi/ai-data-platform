@@ -30,7 +30,7 @@ def create_app(llm_factory=None) -> FastAPI:
         app.state.runner.shutdown()
         st.close()
 
-    app = FastAPI(title="AI Data Analysis Platform", version="0.5.0", lifespan=lifespan)
+    app = FastAPI(title="Mijhar", version="0.5.0", lifespan=lifespan)
     app.add_middleware(  # the Vite dev server of the frontend (Phase 6)
         CORSMiddleware,
         allow_origin_regex=r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",

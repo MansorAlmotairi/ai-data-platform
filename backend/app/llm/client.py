@@ -65,7 +65,7 @@ class LLMClient:
             headers={
                 "Authorization": f"Bearer {self.settings.llm_api_key}",
                 "Content-Type": "application/json",
-                "X-Title": "AI Data Analysis Platform",
+                "X-Title": "Mijhar",
             },
         )
 
