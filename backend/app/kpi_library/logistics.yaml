@@ -1,0 +1,108 @@
+# KPI library: logistics / shipping / delivery.
+
+domain: logistics
+slots:
+  tables:
+    shipments: "Shipments / deliveries (one row per shipment)"
+  columns:
+    ship_date:      {table: shipments, type: date,   desc: "Date the shipment was sent"}
+    promised_date:  {table: shipments, type: date,   desc: "Promised / expected delivery date"}
+    delivered_date: {table: shipments, type: date,   desc: "Actual delivery date (empty when not delivered)"}
+    carrier:        {table: shipments, type: any,    desc: "Carrier / courier / shipping company"}
+    region:         {table: shipments, type: any,    desc: "Destination region / city / zone"}
+    weight:         {table: shipments, type: number, desc: "Weight (kg)"}
+    cost:           {table: shipments, type: number, desc: "Shipping cost"}
+    status:         {table: shipments, type: any,    desc: "Shipment status"}
+  values:
+    delivered_status:  {column: status, desc: "The exact status value meaning delivered"}
+    returned_status:   {column: status, desc: "The exact status value meaning returned"}
+    in_transit_status: {column: status, desc: "The exact status value meaning still in transit / not yet delivered"}
+
+kpis:
+  - id: shipments_count
+    compare_with: shipments_by_month
+    name: {ar: عدد الشحنات, en: Shipments}
+    format: integer
+    spec: {shape: scalar, table: shipments, measure: {agg: count}}
+
+  - id: total_shipping_cost
+    compare_with: cost_by_month
+    name: {ar: إجمالي تكلفة الشحن, en: Total shipping cost}
+    format: currency
+    spec: {shape: scalar, table: shipments, measure: {agg: sum, expr: "{cost}"}}
+
+  - id: avg_cost_per_shipment
+    name: {ar: متوسط تكلفة الشحنة, en: Average cost per shipment}
+    format: currency
+    spec: {shape: scalar, table: shipments, measure: {agg: avg, expr: "{cost}"}}
+
+  - id: cost_per_kg
+    name: {ar: التكلفة لكل كيلوغرام, en: Cost per kg}
+    format: currency
+    spec: {shape: scalar, table: shipments, ratio: {numerator: {agg: sum, expr: "{cost}"}, denominator: {agg: sum, expr: "{weight}"}}}
+
+  - id: on_time_rate
+    name: {ar: نسبة التسليم في الموعد, en: On-time delivery rate}
+    format: percent
+    spec:
+      shape: scalar
+      table: shipments
+      ratio:
+        numerator: {agg: count, filters: [{column: "{delivered_date}", op: "<=", value: "{promised_date}"}]}
+        denominator: {agg: count, filters: [{column: "{delivered_date}", op: not_null}]}
+        scale: 100
+
+  - id: avg_delivery_days
+    name: {ar: متوسط مدة التوصيل (أيام), en: Average delivery time (days)}
+    format: days
+    spec: {shape: scalar, table: shipments, measure: {agg: avg, expr: "{delivered_date} - {ship_date}"}}
+
+  - id: shipments_by_month
+    name: {ar: الشحنات شهرياً, en: Shipments per month}
+    format: integer
+    spec: {shape: timeseries, table: shipments, time: {column: "{ship_date}", grain: month}, measure: {agg: count}}
+
+  - id: cost_by_month
+    name: {ar: تكلفة الشحن شهرياً, en: Shipping cost per month}
+    format: currency
+    spec: {shape: timeseries, table: shipments, time: {column: "{ship_date}", grain: month}, measure: {agg: sum, expr: "{cost}"}}
+
+  - id: cost_per_kg_by_carrier
+    name: {ar: التكلفة لكل كيلوغرام حسب شركة الشحن, en: Cost per kg by carrier}
+    format: currency
+    spec:
+      shape: breakdown
+      table: shipments
+      group_by: "{carrier}"
+      sort: desc
+      ratio:
+        numerator: {agg: sum, expr: "{cost}", group_by: "{carrier}"}
+        denominator: {agg: sum, expr: "{weight}", group_by: "{carrier}"}
+
+  - id: on_time_rate_by_carrier
+    name: {ar: نسبة التسليم في الموعد حسب شركة الشحن, en: On-time rate by carrier}
+    format: percent
+    spec:
+      shape: breakdown
+      table: shipments
+      group_by: "{carrier}"
+      sort: desc
+      ratio:
+        numerator: {agg: count, group_by: "{carrier}", filters: [{column: "{delivered_date}", op: "<=", value: "{promised_date}"}]}
+        denominator: {agg: count, group_by: "{carrier}", filters: [{column: "{delivered_date}", op: not_null}]}
+        scale: 100
+
+  - id: shipments_by_region
+    name: {ar: الشحنات حسب المنطقة, en: Shipments by region}
+    format: integer
+    spec: {shape: breakdown, table: shipments, group_by: "{region}", sort: desc, measure: {agg: count}}
+
+  - id: returned_shipments
+    name: {ar: الشحنات المرتجعة, en: Returned shipments}
+    format: integer
+    spec: {shape: scalar, table: shipments, filters: [{column: "{status}", op: "=", value: "$returned_status"}], measure: {agg: count}}
+
+  - id: in_transit_shipments
+    name: {ar: الشحنات قيد التوصيل, en: Shipments in transit}
+    format: integer
+    spec: {shape: scalar, table: shipments, filters: [{column: "{status}", op: "=", value: "$in_transit_status"}], measure: {agg: count}}

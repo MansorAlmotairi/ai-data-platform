@@ -1,0 +1,94 @@
+# KPI library: finance / accounting (journal, ledger, income & expenses).
+# Revenue and expenses are usually told apart by a type column (revenue / expense) while the amount
+# stays positive; when there is no type column, the sign of the amount is used instead.
+
+domain: finance
+slots:
+  tables:
+    ledger: "Journal / ledger / transactions table (one row per entry line)"
+  columns:
+    date:        {table: ledger, type: date,   desc: "Date of the entry"}
+    amount:      {table: ledger, type: number, desc: "Amount of the entry"}
+    entry_type:  {table: ledger, type: any,    desc: "Type telling revenue / income apart from expense / cost"}
+    account:     {table: ledger, type: any,    desc: "Account name / chart of accounts item"}
+    cost_center: {table: ledger, type: any,    desc: "Cost center / department / branch"}
+    entry_id:    {table: ledger, type: any,    desc: "Entry / voucher number"}
+  values:
+    revenue_type: {column: entry_type, desc: "The exact entry_type value meaning revenue / income"}
+    expense_type: {column: entry_type, desc: "The exact entry_type value meaning expense / cost"}
+
+kpis:
+  - id: total_revenue
+    compare_with: revenue_by_month
+    name: {ar: إجمالي الإيرادات, en: Total revenue}
+    format: currency
+    spec: {shape: scalar, table: ledger, measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$revenue_type"}]}}
+    alternatives:
+      - {shape: scalar, table: ledger, measure: {agg: sum, expr: "{amount}", filters: [{column: "{amount}", op: ">", value: 0}]}, requires_signed: amount}
+
+  - id: total_expenses
+    compare_with: expenses_by_month
+    name: {ar: إجمالي المصروفات, en: Total expenses}
+    format: currency
+    spec: {shape: scalar, table: ledger, measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}}
+    alternatives:
+      - {shape: scalar, table: ledger, measure: {agg: sum, expr: "0 - {amount}", filters: [{column: "{amount}", op: "<", value: 0}]}, requires_signed: amount}
+
+  - id: net_profit
+    compare_with: net_profit_by_month
+    name: {ar: صافي الربح, en: Net profit}
+    format: currency
+    spec:
+      shape: scalar
+      table: ledger
+      difference:
+        left:  {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$revenue_type"}]}
+        right: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}
+    alternatives:
+      - {shape: scalar, table: ledger, measure: {agg: sum, expr: "{amount}"}}
+
+  - id: revenue_by_month
+    name: {ar: الإيرادات الشهرية, en: Monthly revenue}
+    format: currency
+    spec: {shape: timeseries, table: ledger, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$revenue_type"}]}}
+    alternatives:
+      - {shape: timeseries, table: ledger, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{amount}", filters: [{column: "{amount}", op: ">", value: 0}]}, requires_signed: amount}
+
+  - id: expenses_by_month
+    name: {ar: المصروفات الشهرية, en: Monthly expenses}
+    format: currency
+    spec: {shape: timeseries, table: ledger, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}}
+
+  - id: net_profit_by_month
+    name: {ar: صافي الربح الشهري, en: Monthly net profit}
+    format: currency
+    spec:
+      shape: timeseries
+      table: ledger
+      time: {column: "{date}", grain: month}
+      difference:
+        left:  {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$revenue_type"}]}
+        right: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}
+
+  - id: expenses_by_account
+    name: {ar: المصروفات حسب الحساب, en: Expenses by account}
+    format: currency
+    spec: {shape: breakdown, table: ledger, group_by: "{account}", sort: desc, limit: 15,
+           measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}}
+
+  - id: revenue_by_account
+    name: {ar: الإيرادات حسب الحساب, en: Revenue by account}
+    format: currency
+    spec: {shape: breakdown, table: ledger, group_by: "{account}", sort: desc, limit: 15,
+           measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$revenue_type"}]}}
+
+  - id: expenses_by_cost_center
+    name: {ar: المصروفات حسب مركز التكلفة, en: Expenses by cost center}
+    format: currency
+    spec: {shape: breakdown, table: ledger, group_by: "{cost_center}", sort: desc,
+           measure: {agg: sum, expr: "{amount}", filters: [{column: "{entry_type}", op: "=", value: "$expense_type"}]}}
+
+  - id: entries_count
+    name: {ar: عدد القيود, en: Number of entries}
+    format: integer
+    spec: {shape: scalar, table: ledger, measure: {agg: count}}

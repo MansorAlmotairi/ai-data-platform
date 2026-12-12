@@ -1,0 +1,5 @@
+<div class="card">
+  <div class="name">{{ c.name }}</div>
+  <span class="value" dir="auto">{{ c.value }}</span>
+  {% if c.change %}<div class="change {{ 'up' if c.change.up else 'down' }}"><span class="num">{{ '▲' if c.change.up else '▼' }} {{ c.change.text }}</span> <span class="small">{{ c.change.label }}</span></div>{% endif %}
+</div>

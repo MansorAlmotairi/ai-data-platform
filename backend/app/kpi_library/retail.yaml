@@ -1,0 +1,183 @@
+# KPI library: retail / sales.
+# Specs use slots ({revenue}, {product}...) that the analyst agent binds to real columns.
+# A KPI is computed only if all its slots are bound; `alternatives` are tried in order.
+
+domain: retail
+slots:
+  tables:
+    sales: "Sales transactions table (one row per sale line or per invoice)"
+  columns:
+    date:           {table: sales, type: date,   desc: "Date of the sale"}
+    revenue:        {table: sales, type: number, desc: "Total amount of the sale line (money received). NOT unit price"}
+    quantity:       {table: sales, type: number, desc: "Number of units sold"}
+    unit_price:     {table: sales, type: number, desc: "Selling price of one unit"}
+    unit_cost:      {table: sales, type: number, desc: "Cost (purchase price) of one unit"}
+    product:        {table: sales, type: any,    desc: "Product / item name or code"}
+    category:       {table: sales, type: any,    desc: "Product category / department"}
+    store:          {table: sales, type: any,    desc: "Branch / store / region / sales channel"}
+    payment_method: {table: sales, type: any,    desc: "Payment method"}
+    customer:       {table: sales, type: any,    desc: "Customer id or name"}
+    invoice:        {table: sales, type: any,    desc: "Invoice / order / transaction id"}
+  values: {}
+# when a slot is not bound but can be computed exactly from bound ones (no line-total column)
+derived:
+  revenue: "{quantity} * {unit_price}"
+
+kpis:
+  - id: total_revenue
+    compare_with: revenue_by_month
+    name: {ar: إجمالي المبيعات, en: Total revenue}
+    format: currency
+    spec: {shape: scalar, table: sales, measure: {agg: sum, expr: "{revenue}"}}
+    alternatives:
+      - {shape: scalar, table: sales, measure: {agg: sum, expr: "{quantity} * {unit_price}"}}
+
+  - id: total_cost
+    name: {ar: إجمالي التكلفة, en: Total cost of goods}
+    format: currency
+    spec: {shape: scalar, table: sales, measure: {agg: sum, expr: "{quantity} * {unit_cost}"}}
+
+  - id: gross_profit
+    compare_with: profit_by_month
+    name: {ar: إجمالي الربح, en: Gross profit}
+    format: currency
+    spec: {shape: scalar, table: sales, measure: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}}
+    alternatives:
+      - {shape: scalar, table: sales, measure: {agg: sum, expr: "{quantity} * ({unit_price} - {unit_cost})"}}
+
+  - id: gross_margin_pct
+    name: {ar: هامش الربح, en: Gross margin}
+    format: percent
+    spec:
+      shape: scalar
+      table: sales
+      ratio:
+        numerator: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}
+        denominator: {agg: sum, expr: "{revenue}"}
+        scale: 100
+    alternatives:
+      - shape: scalar
+        table: sales
+        ratio:
+          numerator: {agg: sum, expr: "{quantity} * ({unit_price} - {unit_cost})"}
+          denominator: {agg: sum, expr: "{quantity} * {unit_price}"}
+          scale: 100
+
+  - id: units_sold
+    name: {ar: الوحدات المباعة, en: Units sold}
+    format: integer
+    spec: {shape: scalar, table: sales, measure: {agg: sum, expr: "{quantity}"}}
+
+  - id: transactions_count
+    name: {ar: عدد عمليات البيع, en: Number of transactions}
+    format: integer
+    spec: {shape: scalar, table: sales, measure: {agg: count_distinct, expr: "{invoice}"}}
+    alternatives:
+      - {shape: scalar, table: sales, measure: {agg: count}}
+
+  - id: avg_transaction_value
+    name: {ar: متوسط قيمة عملية البيع, en: Average transaction value}
+    format: currency
+    spec:
+      shape: scalar
+      table: sales
+      ratio:
+        numerator: {agg: sum, expr: "{revenue}"}
+        denominator: {agg: count_distinct, expr: "{invoice}"}
+
+  - id: customers_count
+    name: {ar: عدد العملاء, en: Number of customers}
+    format: integer
+    spec: {shape: scalar, table: sales, measure: {agg: count_distinct, expr: "{customer}"}}
+
+  - id: revenue_by_year
+    name: {ar: المبيعات حسب السنة, en: Revenue by year}
+    format: currency
+    spec: {shape: timeseries, table: sales, time: {column: "{date}", grain: year}, measure: {agg: sum, expr: "{revenue}"}}
+    alternatives:
+      - {shape: timeseries, table: sales, time: {column: "{date}", grain: year}, measure: {agg: sum, expr: "{quantity} * {unit_price}"}}
+
+  - id: revenue_by_month
+    name: {ar: المبيعات الشهرية, en: Monthly revenue}
+    format: currency
+    spec: {shape: timeseries, table: sales, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{revenue}"}}
+    alternatives:
+      - {shape: timeseries, table: sales, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{quantity} * {unit_price}"}}
+
+  - id: profit_by_month
+    name: {ar: الربح الشهري, en: Monthly gross profit}
+    format: currency
+    spec: {shape: timeseries, table: sales, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}}
+
+  - id: top_products_by_revenue
+    name: {ar: أفضل المنتجات مبيعاً, en: Top products by revenue}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{product}", measure: {agg: sum, expr: "{revenue}"}, sort: desc, limit: 10}
+
+  - id: bottom_products_by_revenue
+    name: {ar: أقل المنتجات مبيعاً, en: Lowest-selling products}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{product}", measure: {agg: sum, expr: "{revenue}"}, sort: asc, limit: 10}
+
+  - id: top_products_by_units
+    name: {ar: أكثر المنتجات طلباً (بالوحدات), en: Top products by units}
+    format: integer
+    spec: {shape: breakdown, table: sales, group_by: "{product}", measure: {agg: sum, expr: "{quantity}"}, sort: desc, limit: 10}
+
+  - id: profit_by_product
+    name: {ar: ربح كل منتج (من الأقل), en: Profit by product (lowest first)}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{product}", measure: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}, sort: asc}
+
+  - id: loss_making_products
+    name: {ar: المنتجات المباعة بأقل من التكلفة (الخسارة), en: Products sold below cost (loss)}
+    format: currency
+    spec:
+      shape: breakdown
+      table: sales
+      group_by: "{product}"
+      filters: [{column: "{unit_price}", op: "<", value: "{unit_cost}"}]
+      measure: {agg: sum, expr: "{quantity} * ({unit_price} - {unit_cost})"}
+      sort: asc
+
+  - id: loss_making_lines
+    name: {ar: عدد عمليات البيع بأقل من التكلفة, en: Sales lines below cost}
+    format: integer
+    spec:
+      shape: scalar
+      table: sales
+      filters: [{column: "{unit_price}", op: "<", value: "{unit_cost}"}]
+      measure: {agg: count}
+
+  - id: revenue_by_category
+    name: {ar: المبيعات حسب الفئة, en: Revenue by category}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{category}", measure: {agg: sum, expr: "{revenue}"}, sort: desc}
+
+  - id: margin_by_category
+    name: {ar: هامش الربح حسب الفئة, en: Margin by category}
+    format: percent
+    spec:
+      shape: breakdown
+      table: sales
+      group_by: "{category}"
+      sort: desc
+      ratio:
+        numerator: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}
+        denominator: {agg: sum, expr: "{revenue}"}
+        scale: 100
+
+  - id: revenue_by_store
+    name: {ar: المبيعات حسب الفرع, en: Revenue by store}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{store}", measure: {agg: sum, expr: "{revenue}"}, sort: desc}
+
+  - id: profit_by_store
+    name: {ar: الربح حسب الفرع, en: Profit by store}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{store}", measure: {agg: sum, expr: "{revenue} - {quantity} * {unit_cost}"}, sort: desc}
+
+  - id: revenue_by_payment_method
+    name: {ar: المبيعات حسب طريقة الدفع, en: Revenue by payment method}
+    format: currency
+    spec: {shape: breakdown, table: sales, group_by: "{payment_method}", measure: {agg: sum, expr: "{revenue}"}, sort: desc}

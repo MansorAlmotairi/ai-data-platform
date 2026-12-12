@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Noto Sans Arabic"; font-weight: 400; src: url("{{ vendor }}/fonts/noto-sans-arabic-arabic-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Arabic"; font-weight: 700; src: url("{{ vendor }}/fonts/noto-sans-arabic-arabic-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; src: url("{{ vendor }}/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("{{ vendor }}/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+:root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --brand:#1d4ed8; --soft:#eff6ff; --good:#047857; --bad:#b91c1c; --warn:#b45309; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: var(--ink); }
+body { font-family: {% if lang == 'ar' %}"Noto Sans Arabic", "Inter"{% else %}"Inter", "Noto Sans Arabic"{% endif %}, sans-serif;
+       font-size: 10.5pt; line-height: 1.65; }
+h1 { font-size: 24pt; margin: 0 0 6mm; color: var(--brand); line-height: 1.3; }
+h2 { font-size: 15pt; color: var(--brand); border-bottom: 2px solid var(--brand); padding-bottom: 2mm; margin: 0 0 5mm; }
+h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; }
+section { page-break-before: always; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .kind { display: inline-block; background: var(--brand); color: #fff; padding: 1mm 4mm; border-radius: 3mm; font-size: 10pt; margin-bottom: 6mm; }
+.cover .summary { font-size: 12pt; color: #374151; max-width: 160mm; }
+.meta { margin-top: 10mm; border-top: 1px solid var(--line); padding-top: 5mm; color: var(--muted); }
+.meta b { color: var(--ink); }
+.toc ol { padding-inline-start: 6mm; font-size: 12pt; line-height: 2.1; }
+.toc a { color: var(--ink); text-decoration: none; }
+ul.bullets { padding-inline-start: 6mm; margin: 0; }
+ul.bullets li { margin-bottom: 3mm; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm; background: var(--soft); page-break-inside: avoid; }
+.card .name { font-size: 8.5pt; color: var(--muted); min-height: 9mm; }
+.card .value { font-size: 14pt; font-weight: 700; unicode-bidi: isolate; display: block; text-align: start; }
+.card .change { font-size: 8pt; margin-top: 1mm; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.num { direction: ltr; unicode-bidi: isolate; }
+.chart-box { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 3mm 1mm; margin-bottom: 5mm; page-break-inside: avoid; }
+.chart { width: 176mm; height: 78mm; direction: ltr; }  /* chart engine positions text itself */
+.note { color: #374151; font-size: 9.5pt; background: #f9fafb; border-inline-start: 3px solid var(--brand); padding: 2mm 3mm; margin: 2mm 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 4mm; page-break-inside: auto; }
+th, td { border-bottom: 1px solid var(--line); padding: 1.6mm 2mm; text-align: start; vertical-align: top; }
+th { background: #f3f4f6; font-weight: 700; }
+tr { page-break-inside: avoid; }
+td.n { direction: ltr; unicode-bidi: isolate; text-align: end; white-space: nowrap; }
+.badge { display: inline-block; font-size: 7.5pt; padding: 0.3mm 2mm; border-radius: 2mm; color: #fff; white-space: nowrap; }
+.badge.critical, .badge.high { background: var(--bad); } .badge.warning, .badge.medium { background: var(--warn); } .badge.low { background: var(--muted); }
+.finding { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 3mm; page-break-inside: avoid; }
+.finding.positive { border-inline-start: 4px solid var(--good); } .finding.negative { border-inline-start: 4px solid var(--bad); }
+.finding.neutral { border-inline-start: 4px solid var(--muted); }
+.rec { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 4mm; page-break-inside: avoid; }
+.rec .head { display: flex; justify-content: space-between; align-items: center; gap: 3mm; }
+.rec h3 { margin: 0 0 2mm; }
+.rec dl { margin: 0; display: grid; grid-template-columns: 26mm 1fr; gap: 1.5mm 3mm; font-size: 9.5pt; }
+.rec dt { color: var(--muted); font-weight: 700; }
+.rec dd { margin: 0; }
+.fc-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-bottom: 2mm; }
+.warn-box { color: var(--warn); font-size: 9pt; }
+.small { font-size: 8.5pt; color: var(--muted); }
+.ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div><span class="kind">{{ kind_label }}</span>{% if period_label %} <span class="kind">{{ period_label }}</span>{% endif %}</div>
+  <h1>{{ title }}</h1>
+  <p class="summary">{{ summary }}</p>
+  <div class="meta">
+    <p><b>{{ labels.domain }}:</b> {{ domain }} ({{ labels.confidence }} <span class="num">{{ confidence }}</span>)</p>
+    {% if period %}<p><b>{{ labels.report_period if period_label else labels.period }}:</b> <span class="num">{{ period[0] }} → {{ period[1] }}</span></p>{% endif %}
+    {% if unfiltered_tables %}<p class="muted">{{ labels.unfiltered }} {{ unfiltered_tables | join("، " if lang == "ar" else ", ") }}</p>{% endif %}
+    <p><b>{{ labels.source }}:</b> {% for s in sources %}{{ s.file }} (<span class="num">{{ s.rows }}</span> {{ labels.rows }}){% if not loop.last %}، {% endif %}{% endfor %}</p>
+    <p><b>{{ labels.generated }}:</b> <span class="num">{{ generated }}</span></p>
+  </div>
+</div>
+
+{% if full %}
+<section class="toc">
+  <h2>{{ labels.toc }}</h2>
+  <ol>
+    <li><a href="#exec">{{ labels.exec }}</a></li>
+    <li><a href="#overview">{{ labels.overview }}</a></li>
+    <li><a href="#quality">{{ labels.quality }}</a></li>
+    <li><a href="#kpis">{{ labels.kpis }}</a></li>
+    <li><a href="#analysis">{{ labels.analysis }}</a></li>
+    {% if forecasts %}<li><a href="#forecast">{{ labels.forecast }}</a></li>{% endif %}
+    <li><a href="#recs">{{ labels.recs }}</a></li>
+    {% if advice %}<li><a href="#advisor">{{ labels.advisor }}</a></li>{% endif %}
+    <li><a href="#appendix">{{ labels.appendix }}</a></li>
+  </ol>
+</section>
+{% endif %}
+
+<section id="exec">
+  <h2>{{ labels.exec }}</h2>
+  <ul class="bullets">{% for s in executive_summary %}<li>{{ s | rich }}</li>{% endfor %}</ul>
+  {% if not full %}
+    <h3>{{ labels.kpis }}</h3>
+    <div class="cards">{% for c in cards %}{% include "_card.html.j2" %}{% endfor %}</div>
+  {% endif %}
+</section>
+
+{% if full %}
+<section id="overview">
+  <h2>{{ labels.overview }}</h2>
+  <table>
+    <tr><th>{{ labels.source }}</th><th>{{ labels.rows }}</th><th>{{ labels.columns }}</th></tr>
+    {% for s in sources %}<tr><td>{{ s.file }}</td><td class="n">{{ s.rows }}</td><td class="n">{{ s.columns }}</td></tr>{% endfor %}
+  </table>
+  {% for t in tables %}
+    <h3>{{ t.name }}</h3>
+    <p>{{ t.description }}</p>
+    {% if t.grain %}<p class="small">{{ t.grain }}</p>{% endif %}
+  {% endfor %}
+</section>
+
+<section id="quality">
+  <h2>{{ labels.quality }}</h2>
+  <table>
+    <tr><th>{{ labels.table }}</th><th>{{ labels.rows }}</th><th>{{ labels.excluded }}</th><th>{{ labels.clean }}</th><th>{{ labels.score }}</th></tr>
+    {% for t in quality.tables %}<tr><td>{{ t.table }}</td><td class="n">{{ t.rows }}</td><td class="n">{{ t.excluded }}</td><td class="n">{{ t.clean }}</td><td class="n">{{ t.score }}</td></tr>{% endfor %}
+  </table>
+  {% if quality.note %}<p class="note">{{ quality.note | rich }}</p>{% endif %}
+  <p class="small">{{ quality.policy }}</p>
+  <table>
+    <tr><th></th><th>{{ labels.issue }}</th><th>{{ labels.count }}</th><th>{{ labels.examples }}</th></tr>
+    {% for i in quality.issues %}
+      <tr><td><span class="badge {{ i.severity }}">{{ labels.critical if i.severity == 'critical' else (labels.note if i.severity == 'info' else labels.warning) }}</span></td>
+          <td>{{ i.message }}<div class="small">{{ labels.fix }}: {{ i.suggestion }}</div></td>
+          <td class="n">{{ i.count }}</td><td class="small"><span class="num">{{ i.examples }}</span></td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section id="kpis">
+  <h2>{{ labels.kpis }}</h2>
+  <div class="cards">{% for c in cards %}{% include "_card.html.j2" %}{% endfor %}</div>
+  {% if findings %}
+    <h3>{{ labels.findings }}</h3>
+    {% for f in findings %}<div class="finding {{ f.tone }}"><b>{{ f.title | rich }}</b><p>{{ f.text | rich }}</p></div>{% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section id="analysis">
+  <h2>{{ labels.analysis }}</h2>
+  {% for c in charts %}
+    <div class="chart-box">
+      <h3>{{ c.title }}</h3>
+      {% if c.type == 'table' %}
+        <table><tr>{% for h in c.columns %}<th>{{ h }}</th>{% endfor %}</tr>
+          {% for r in c.rows %}<tr>{% for v in r %}<td{% if loop.last %} class="n"{% endif %}>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+        </table>
+      {% else %}
+        <div class="chart" id="{{ c.id }}"></div>
+      {% endif %}
+      {% if c.note %}<p class="note">{{ c.note | rich }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+{% if forecasts %}
+<section id="forecast">
+  <h2>{{ labels.forecast }}</h2>
+  {% for f in forecasts %}
+    <div class="chart-box">
+      <h3>{{ f.title }}</h3>
+      <div class="fc-head">
+        <div class="card"><div class="name">{{ labels.next }} (<span class="num">{{ f.next_key }}</span>)</div><span class="value">{{ f.next }}</span></div>
+        <div class="card"><div class="name">{{ labels.range }}</div><span class="value" style="font-size:10.5pt">{{ f.range80 }}</span></div>
+        <div class="card"><div class="name">{{ labels.accuracy }}</div><span class="value">{{ f.accuracy }}</span><div class="small">{{ labels.model }}: {{ f.model }}</div></div>
+      </div>
+      <div class="chart" id="{{ f.id }}"></div>
+      {% for w in f.warnings %}<p class="warn-box">⚠ {{ w }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section id="recs">
+  <h2>{{ labels.recs }}</h2>
+  {% for r in recommendations %}
+    <div class="rec">
+      <div class="head"><h3>{{ r.title | rich }}</h3><span class="badge {{ r.priority }}">{{ labels.priority[r.priority] }}</span></div>
+      <dl>
+        <dt>{{ labels.action }}</dt><dd>{{ r.action | rich }}</dd>
+        <dt>{{ labels.why }}</dt><dd>{{ r.rationale | rich }}</dd>
+        <dt>{{ labels.impact }}</dt><dd>{{ r.impact | rich }}</dd>
+      </dl>
+    </div>
+  {% endfor %}
+</section>
+
+{% if advice %}
+<section id="advisor">
+  <h2>{{ labels.advisor }}</h2>
+  <p class="muted">{{ labels.advisor_note }}</p>
+  {% for a in advice %}
+    <div class="rec">
+      <div class="head"><h3>{{ a.title | rich }}</h3><span class="badge {{ 'high' if a.confidence == 'high' else 'medium' if a.confidence == 'medium' else 'low' }}">{{ labels.confidence[a.confidence] }}</span></div>
+      <dl>
+        <dt>{{ labels.finding }}</dt><dd>{{ a.finding | rich }}</dd>
+        <dt>{{ labels.action }}</dt><dd>{{ a.action | rich }}</dd>
+        {% if a.why %}<dt>{{ labels.why }}</dt><dd>{{ a.why | rich }}</dd>{% endif %}
+        {% if a.impact %}<dt>{{ labels.impact }}</dt><dd>{{ a.impact | rich }}</dd>{% endif %}
+      </dl>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if full %}
+<section id="appendix">
+  <h2>{{ labels.appendix }}</h2>
+  <ul class="bullets">{% for m in labels.method %}<li>{{ m }}</li>{% endfor %}</ul>
+  <table>
+    <tr><th>{{ labels.kpi }}</th><th>{{ labels.how }}</th><th>{{ labels.rows_used }}</th><th>{{ labels.verified }}</th></tr>
+    {% for d in definitions %}
+      <tr><td>{{ d.name }}</td><td class="small">{{ d.how }}</td><td class="n">{{ d.rows }}</td>
+          <td>{% if d.ok %}<span class="ok">✓</span>{% else %}<span class="no">✗</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<script src="{{ vendor }}/echarts.min.js"></script>
+<script>
+(function () {
+  var lang = {{ lang | tojson_safe }};
+  var nf = new Intl.NumberFormat(lang === "ar" ? "ar-u-nu-latn" : "en", { notation: "compact", maximumFractionDigits: 1 });
+  function fix(o) {
+    if (Array.isArray(o)) { o.forEach(fix); return o; }
+    if (o && typeof o === "object") {
+      Object.keys(o).forEach(function (k) {
+        if (o[k] === "__compact__") o[k] = function (v) { return nf.format(v); };
+        else if (o[k] === "__compact_label__") o[k] = function (p) { return p.value == null ? "" : nf.format(p.value); };
+        else fix(o[k]);
+      });
+    }
+    return o;
+  }
+  var charts = {
+    {% for c in charts if c.type != 'table' %}{{ c.id | tojson_safe }}: {{ c.option | tojson_safe }},{% endfor %}
+    {% for f in forecasts %}{{ f.id | tojson_safe }}: {{ f.option | tojson_safe }},{% endfor %}
+  };
+  Object.keys(charts).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    echarts.init(el, null, { renderer: "svg" }).setOption(fix(charts[id]));
+  });
+  document.fonts.ready.then(function () { window.__chartsReady = true; });
+})();
+</script>
+</body>
+</html>

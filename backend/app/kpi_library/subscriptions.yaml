@@ -1,0 +1,84 @@
+# KPI library: subscriptions / telecom / memberships (customers, plans, churn).
+
+domain: subscriptions
+slots:
+  tables:
+    customers: "Subscribers / customers (one row per customer or subscription)"
+  columns:
+    customer_id: {table: customers, type: any,    desc: "Customer / subscription id"}
+    signup_date: {table: customers, type: date,   desc: "Subscription start / signup date"}
+    plan:        {table: customers, type: any,    desc: "Plan / package / tier"}
+    fee:         {table: customers, type: number, desc: "Monthly fee / charge"}
+    region:      {table: customers, type: any,    desc: "Region / city"}
+    churn_flag:  {table: customers, type: any,    desc: "Whether the customer cancelled / churned"}
+    churn_date:  {table: customers, type: date,   desc: "Cancellation / churn date"}
+    tenure:      {table: customers, type: number, desc: "Tenure (months)"}
+    tickets:     {table: customers, type: number, desc: "Support tickets / complaints"}
+  values:
+    churned_value: {column: churn_flag, desc: "The exact churn_flag value meaning the customer churned / cancelled"}
+    active_value:  {column: churn_flag, desc: "The exact churn_flag value meaning the customer is still active"}
+
+kpis:
+  - id: customers_total
+    name: {ar: إجمالي العملاء, en: Total customers}
+    format: integer
+    spec: {shape: scalar, table: customers, measure: {agg: count}}
+
+  - id: active_customers
+    name: {ar: العملاء النشطون, en: Active customers}
+    format: integer
+    spec: {shape: scalar, table: customers, filters: [{column: "{churn_flag}", op: "=", value: "$active_value"}], measure: {agg: count}}
+
+  - id: churn_rate
+    name: {ar: معدل الإلغاء, en: Churn rate}
+    format: percent
+    spec:
+      shape: scalar
+      table: customers
+      ratio:
+        numerator: {agg: count, filters: [{column: "{churn_flag}", op: "=", value: "$churned_value"}]}
+        denominator: {agg: count}
+        scale: 100
+
+  - id: monthly_recurring_revenue
+    name: {ar: الإيراد الشهري المتكرر من العملاء النشطين, en: Monthly recurring revenue (active customers)}
+    format: currency
+    spec: {shape: scalar, table: customers, filters: [{column: "{churn_flag}", op: "=", value: "$active_value"}], measure: {agg: sum, expr: "{fee}"}}
+
+  - id: arpu
+    name: {ar: متوسط الإيراد لكل عميل نشط, en: Average revenue per active customer}
+    format: currency
+    spec: {shape: scalar, table: customers, filters: [{column: "{churn_flag}", op: "=", value: "$active_value"}], measure: {agg: avg, expr: "{fee}"}}
+
+  - id: churn_rate_by_plan
+    name: {ar: معدل الإلغاء حسب الباقة, en: Churn rate by plan}
+    format: percent
+    spec:
+      shape: breakdown
+      table: customers
+      group_by: "{plan}"
+      sort: desc
+      ratio:
+        numerator: {agg: count, group_by: "{plan}", filters: [{column: "{churn_flag}", op: "=", value: "$churned_value"}]}
+        denominator: {agg: count, group_by: "{plan}"}
+        scale: 100
+
+  - id: customers_by_plan
+    name: {ar: العملاء حسب الباقة, en: Customers by plan}
+    format: integer
+    spec: {shape: breakdown, table: customers, group_by: "{plan}", sort: desc, measure: {agg: count}}
+
+  - id: signups_by_month
+    name: {ar: الاشتراكات الجديدة شهرياً, en: New signups per month}
+    format: integer
+    spec: {shape: timeseries, table: customers, time: {column: "{signup_date}", grain: month}, measure: {agg: count}}
+
+  - id: churns_by_month
+    name: {ar: الإلغاءات شهرياً, en: Cancellations per month}
+    format: integer
+    spec: {shape: timeseries, table: customers, time: {column: "{churn_date}", grain: month}, measure: {agg: count}}
+
+  - id: tickets_by_churn
+    name: {ar: متوسط تذاكر الدعم حسب حالة العميل, en: Average support tickets by customer status}
+    format: number
+    spec: {shape: breakdown, table: customers, group_by: "{churn_flag}", sort: desc, measure: {agg: avg, expr: "{tickets}"}}

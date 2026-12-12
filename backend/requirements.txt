@@ -1,0 +1,35 @@
+# Core data stack
+pandas>=2.2
+numpy>=2.0
+pyarrow>=17.0
+duckdb>=1.1
+openpyxl>=3.1
+xlrd>=2.0
+charset-normalizer>=3.3
+
+# LLM + config
+httpx>=0.27
+python-dotenv>=1.0
+pydantic>=2.8
+pydantic-settings>=2.4
+
+# Testing
+pytest>=8.3
+
+# Config files
+pyyaml>=6.0
+
+# Forecasting
+statsmodels>=0.14
+
+# Reports
+jinja2>=3.1
+playwright>=1.48
+pypdf>=5.0
+
+# Web server
+fastapi>=0.115
+uvicorn[standard]>=0.30
+
+# Evaluation scripts (large-file test)
+psutil>=5.9

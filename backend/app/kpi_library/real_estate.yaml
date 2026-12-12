@@ -1,0 +1,64 @@
+# KPI library: real estate / property rentals.
+
+domain: real_estate
+slots:
+  tables:
+    contracts: "Rental / lease contracts (one row per contract or unit)"
+  columns:
+    contract_id: {table: contracts, type: any,    desc: "Contract id"}
+    unit:        {table: contracts, type: any,    desc: "Unit / property id"}
+    city:        {table: contracts, type: any,    desc: "City / district / location"}
+    unit_type:   {table: contracts, type: any,    desc: "Unit type (apartment, villa, shop, office...)"}
+    rent:        {table: contracts, type: number, desc: "Rent amount (monthly or yearly)"}
+    start_date:  {table: contracts, type: date,   desc: "Contract start date"}
+    end_date:    {table: contracts, type: date,   desc: "Contract end date"}
+    status:      {table: contracts, type: any,    desc: "Contract status (active, expired...)"}
+  values:
+    active_status: {column: status, desc: "The exact status value meaning the contract is active / current"}
+
+kpis:
+  - id: contracts_count
+    name: {ar: عدد العقود, en: Contracts}
+    format: integer
+    spec: {shape: scalar, table: contracts, measure: {agg: count}}
+
+  - id: active_contracts
+    name: {ar: العقود السارية, en: Active contracts}
+    format: integer
+    spec: {shape: scalar, table: contracts, filters: [{column: "{status}", op: "=", value: "$active_status"}], measure: {agg: count}}
+
+  - id: rental_income_active
+    name: {ar: دخل الإيجار من العقود السارية, en: Rental income from active contracts}
+    format: currency
+    spec: {shape: scalar, table: contracts, filters: [{column: "{status}", op: "=", value: "$active_status"}], measure: {agg: sum, expr: "{rent}"}}
+
+  - id: avg_rent
+    name: {ar: متوسط الإيجار, en: Average rent}
+    format: currency
+    spec: {shape: scalar, table: contracts, measure: {agg: avg, expr: "{rent}"}}
+
+  - id: income_by_city
+    name: {ar: دخل العقود السارية حسب المدينة, en: Active rental income by city}
+    format: currency
+    spec: {shape: breakdown, table: contracts, group_by: "{city}", sort: desc,
+           filters: [{column: "{status}", op: "=", value: "$active_status"}], measure: {agg: sum, expr: "{rent}"}}
+
+  - id: avg_rent_by_type
+    name: {ar: متوسط الإيجار حسب نوع الوحدة, en: Average rent by unit type}
+    format: currency
+    spec: {shape: breakdown, table: contracts, group_by: "{unit_type}", sort: desc, measure: {agg: avg, expr: "{rent}"}}
+
+  - id: avg_rent_by_city
+    name: {ar: متوسط الإيجار حسب المدينة, en: Average rent by city}
+    format: currency
+    spec: {shape: breakdown, table: contracts, group_by: "{city}", sort: desc, measure: {agg: avg, expr: "{rent}"}}
+
+  - id: contracts_ending_by_year
+    name: {ar: العقود المنتهية حسب السنة, en: Contracts ending per year}
+    format: integer
+    spec: {shape: timeseries, table: contracts, time: {column: "{end_date}", grain: year}, measure: {agg: count}}
+
+  - id: new_contracts_by_month
+    name: {ar: العقود الجديدة شهرياً, en: New contracts per month}
+    format: integer
+    spec: {shape: timeseries, table: contracts, time: {column: "{start_date}", grain: month}, measure: {agg: count}}

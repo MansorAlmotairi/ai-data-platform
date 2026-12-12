@@ -1,0 +1,28 @@
+# Secrets
+.env
+deepseek.txt
+
+# User data and outputs
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# Tools
+.pytest_cache/
+*.log
+
+# Trial datasets (some over GitHub's 100 MB limit) and their answer keys
+trial_files/
+
+# LinkedIn post drafts and screenshots
+linkedin/
+
+# Answer keys of the trial datasets
+backend/scripts/_*truth*

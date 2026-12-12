@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}{% if period_label %} — {{ period_label }}{% endif %}</title>
+<style>
+@font-face { font-family: "Noto Sans Arabic"; src: url(data:font/woff2;base64,{{ fonts.ar400 }}) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Noto Sans Arabic"; src: url(data:font/woff2;base64,{{ fonts.ar700 }}) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Inter"; src: url(data:font/woff2;base64,{{ fonts.en400 }}) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Inter"; src: url(data:font/woff2;base64,{{ fonts.en700 }}) format("woff2"); font-weight: 700; }
+:root { --bg:#f5f7fb; --surface:#fff; --surface-2:#f0f3f9; --border:#e2e7ef; --text:#1c2433; --muted:#5f6b7d; --primary:#2563eb;
+        --ok:#0f8a5f; --warn:#b26b00; --danger:#c62828; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px;
+       font-family: {% if lang == "ar" %}"Noto Sans Arabic", "Inter"{% else %}"Inter", "Noto Sans Arabic"{% endif %}, system-ui, sans-serif; }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 28px; }
+header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 22px 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+h2 { margin: 10px 0 0; font-size: 1.15rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.num { direction: ltr; unicode-bidi: isolate; font-weight: 700; white-space: nowrap; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.grid { display: grid; gap: 16px; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.two { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+.kpi-name { color: var(--muted); font-size: .88rem; }
+.kpi-value { font-size: 1.5rem; font-weight: 700; }
+.up { color: var(--ok); } .down { color: var(--danger); }
+.chart { width: 100%; height: 300px; direction: ltr; }
+.chart.tall { height: 420px; }
+.note { color: var(--muted); font-size: .88rem; margin: 8px 0 0; }
+ul.bullets { margin: 0; padding-inline-start: 20px; }
+.finding, .rec { border-inline-start: 4px solid var(--border); }
+.finding.positive { border-inline-start-color: var(--ok); } .finding.negative { border-inline-start-color: var(--danger); }
+.rec.high { border-inline-start-color: var(--danger); } .rec.medium { border-inline-start-color: var(--warn); } .rec.low { border-inline-start-color: var(--ok); }
+.rec p, .finding p { margin: 4px 0; }
+.badge { font-size: .75rem; padding: 2px 10px; border-radius: 99px; background: var(--surface-2); font-weight: 700; }
+.alert { background: #fff4dc; border: 1px solid #f3dfaa; color: #7a4a00; border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: start; }
+th { background: var(--surface-2); }
+.crit { color: var(--danger); font-weight: 700; } .warn { color: var(--warn); font-weight: 700; }
+footer { text-align: center; color: var(--muted); font-size: .8rem; padding-bottom: 24px; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } .wrap, header { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ title }}</h1>
+  <div class="muted small">
+    {% if period_label %}<b>{{ labels.report_period }}:</b> {{ period_label }} · {% endif %}
+    {% if period %}{{ labels.period }}: <span class="num">{{ period[0] }} → {{ period[1] }}</span> · {% endif %}
+    {{ labels.generated }}: <span class="num">{{ generated }}</span>
+  </div>
+  {% if unfiltered_tables %}<div class="muted small">{{ labels.unfiltered }} {{ unfiltered_tables | join(", ") }}</div>{% endif %}
+</header>
+<div class="wrap">
+  {% if executive_summary %}
+  <section class="card"><h2>{{ labels.exec }}</h2>
+    <ul class="bullets">{% for s in executive_summary %}<li>{{ s | rich }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <div class="grid cards">
+    {% for c in cards %}
+    <div class="card"><div class="kpi-name">{{ c.name }}</div><div class="kpi-value"><bdi dir="auto">{{ c.value }}</bdi></div>
+      {% if c.change %}<div class="small"><span class="num {{ 'up' if c.change.up else 'down' }}">{{ '▲' if c.change.up else '▼' }} {{ c.change.text }}</span> <span class="muted">{{ c.change.label }}</span></div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% for q in quality.tables %}{% if q.excluded != "0" %}
+  <div class="alert">⚠ {{ labels.quality }} — {{ labels.table }} {{ q.table }}: {{ labels.excluded }} <span class="num">{{ q.excluded }}</span> / <span class="num">{{ q.rows }}</span> · {{ labels.score }} <span class="num">{{ q.score }}</span></div>
+  {% endif %}{% endfor %}
+
+  {% if forecasts %}
+  <h2>{{ labels.forecast }}</h2>
+  <div class="grid two">
+    {% for f in forecasts %}
+    <section class="card"><h3>{{ f.title }}</h3>
+      <div class="small">{{ labels.next }} (<span class="num">{{ f.next_key }}</span>): <span class="num">{{ f.next }}</span> · {{ labels.range }}: <span class="num">{{ f.range80 }}</span> · {{ labels.accuracy }}: <span class="num">{{ f.accuracy }}</span></div>
+      <div class="chart" id="{{ f.id }}"></div>
+      <div class="muted small">{{ labels.model }}: {{ f.model }}</div>
+    </section>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>{{ labels.analysis }}</h2>
+  <div class="grid two">
+    {% for c in charts %}
+    <section class="card"><h3>{{ c.title }}</h3>
+      {% if c.type == "table" %}
+      <table><tr>{% for h in c.columns %}<th>{{ h }}</th>{% endfor %}</tr>
+        {% for r in c.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table>
+      {% else %}
+      <div class="chart{{ ' tall' if c.type == 'hbar' else '' }}" id="{{ c.id }}"></div>
+      {% endif %}
+      {% if c.note %}<p class="note">{{ c.note | rich }}</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+
+  {% if findings %}
+  <h2>{{ labels.findings }}</h2>
+  <div class="grid two">{% for f in findings %}<div class="card finding {{ f.tone }}"><b>{{ f.title | rich }}</b><p>{{ f.text | rich }}</p></div>{% endfor %}</div>
+  {% endif %}
+
+  {% if recommendations %}
+  <h2>{{ labels.recs }}</h2>
+  {% for r in recommendations %}
+  <div class="card rec {{ r.priority }}"><b>{{ r.title | rich }}</b> <span class="badge">{{ labels.priority[r.priority] }}</span>
+    <p><b>{{ labels.action }}:</b> {{ r.action | rich }}</p><p><b>{{ labels.why }}:</b> {{ r.rationale | rich }}</p>
+    <p class="muted"><b>{{ labels.impact }}:</b> {{ r.impact | rich }}</p></div>
+  {% endfor %}
+  {% endif %}
+
+
+{% if advice %}
+<section id="advisor" class="stack-gap">
+  <h2>{{ labels.advisor }}</h2>
+  <p class="muted">{{ labels.advisor_note }}</p>
+  {% for a in advice %}
+    <div class="card rec {{ a.confidence }}">
+      <div class="head"><h3>{{ a.title | rich }}</h3><span class="badge {{ 'high' if a.confidence == 'high' else 'medium' if a.confidence == 'medium' else 'low' }}">{{ labels.confidence[a.confidence] }}</span></div>
+      <dl>
+        <dt>{{ labels.finding }}</dt><dd>{{ a.finding | rich }}</dd>
+        <dt>{{ labels.action }}</dt><dd>{{ a.action | rich }}</dd>
+        {% if a.why %}<dt>{{ labels.why }}</dt><dd>{{ a.why | rich }}</dd>{% endif %}
+        {% if a.impact %}<dt>{{ labels.impact }}</dt><dd>{{ a.impact | rich }}</dd>{% endif %}
+      </dl>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+  <h2>{{ labels.quality }}</h2>
+  <section class="card">
+    <p class="small muted">{{ quality.policy }}</p>
+    <table><tr><th>{{ labels.issue }}</th><th>{{ labels.count }}</th><th>{{ labels.fix }}</th></tr>
+      {% for i in quality.issues %}<tr><td><span class="{{ 'crit' if i.severity == 'critical' else 'warn' }}">●</span> {{ i.message }}</td><td><span class="num">{{ i.count }}</span></td><td class="muted">{{ i.suggestion }}</td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+<footer>{{ labels.verified_note }}</footer>
+
+<script>{{ echarts_js }}</script>
+<script>
+(function () {
+  var lang = {{ lang | tojson_safe }};
+  var loc = lang === "ar" ? "ar-u-nu-latn" : "en";
+  var nf = new Intl.NumberFormat(loc, { notation: "compact", maximumFractionDigits: 1 });
+  var full = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 });
+  function fix(o) {
+    if (Array.isArray(o)) { o.forEach(fix); return o; }
+    if (o && typeof o === "object") {
+      Object.keys(o).forEach(function (k) {
+        if (o[k] === "__compact__") o[k] = function (v) { return nf.format(v); };
+        else if (o[k] === "__compact_label__") o[k] = function (p) { return p.value == null ? "" : nf.format(p.value); };
+        else fix(o[k]);
+      });
+    }
+    return o;
+  }
+  var charts = {
+    {% for c in charts if c.type != 'table' %}{{ c.id | tojson_safe }}: {{ c.option | tojson_safe }},{% endfor %}
+    {% for f in forecasts %}{{ f.id | tojson_safe }}: {{ f.option | tojson_safe }},{% endfor %}
+  };
+  var made = [];
+  Object.keys(charts).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var opt = fix(charts[id]);
+    opt.tooltip = { trigger: "axis", confine: true, formatter: function (ps) {
+      ps = (Array.isArray(ps) ? ps : [ps]).filter(function (p) { return p.value != null && p.seriesName !== "lo" && p.seriesName !== "band"; });
+      if (!ps.length) return "";
+      return "<b>" + ps[0].name + "</b>" + ps.map(function (p) { return "<br/>" + p.marker + (ps.length > 1 ? p.seriesName + ": " : "") + full.format(p.value); }).join("");
+    } };
+    var ch = echarts.init(el, null, { renderer: "svg" });
+    ch.setOption(opt);
+    made.push(ch);
+  });
+  window.addEventListener("resize", function () { made.forEach(function (c) { c.resize(); }); });
+})();
+</script>
+</body>
+</html>

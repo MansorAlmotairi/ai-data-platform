@@ -1,0 +1,154 @@
+# KPI library: human resources.
+
+domain: hr
+slots:
+  tables:
+    employees: "Employees table (one row per employee)"
+    leaves: "Leave / vacation / absence requests (one row per request)"
+  columns:
+    employee_id:   {table: employees, type: any,    desc: "Employee id"}
+    employee_name: {table: employees, type: any,    desc: "Employee name"}
+    department:    {table: employees, type: any,    desc: "Department"}
+    job_title:     {table: employees, type: any,    desc: "Job title / position"}
+    salary:        {table: employees, type: number, desc: "Salary (monthly or yearly)"}
+    rating:        {table: employees, type: number, desc: "Performance rating / evaluation score"}
+    gender:        {table: employees, type: any,    desc: "Gender"}
+    age:           {table: employees, type: number, desc: "Age"}
+    hire_date:     {table: employees, type: date,   desc: "Hiring date"}
+    status:        {table: employees, type: any,    desc: "Employment status (active, resigned, terminated...)"}
+    leave_employee: {table: leaves, type: any,    desc: "Employee id of the leave request"}
+    leave_type:     {table: leaves, type: any,    desc: "Leave type (annual, sick...)"}
+    leave_start:    {table: leaves, type: date,   desc: "Leave start date"}
+    leave_days:     {table: leaves, type: number, desc: "Number of leave days"}
+  values:
+    active_status: {column: status, desc: "The exact status value meaning the employee currently works here"}
+    left_status:   {column: status, desc: "The exact status value meaning the employee left (resigned / terminated)"}
+
+kpis:
+  - id: headcount_total
+    name: {ar: إجمالي الموظفين, en: Total employees}
+    format: integer
+    spec: {shape: scalar, table: employees, measure: {agg: count}}
+
+  - id: active_headcount
+    name: {ar: الموظفون على رأس العمل, en: Active employees}
+    format: integer
+    spec: {shape: scalar, table: employees, filters: [{column: "{status}", op: "=", value: "$active_status"}], measure: {agg: count}}
+
+  - id: attrition_rate
+    name: {ar: معدل ترك العمل, en: Attrition rate}
+    format: percent
+    spec:
+      shape: scalar
+      table: employees
+      ratio:
+        numerator: {agg: count, filters: [{column: "{status}", op: "=", value: "$left_status"}]}
+        denominator: {agg: count}
+        scale: 100
+
+  - id: headcount_by_department
+    name: {ar: عدد الموظفين حسب القسم, en: Employees by department}
+    format: integer
+    spec: {shape: breakdown, table: employees, group_by: "{department}", measure: {agg: count}, sort: desc}
+
+  - id: headcount_by_job_title
+    name: {ar: عدد الموظفين حسب المسمى الوظيفي, en: Employees by job title}
+    format: integer
+    spec: {shape: breakdown, table: employees, group_by: "{job_title}", measure: {agg: count}, sort: desc, limit: 15}
+
+  - id: gender_distribution
+    name: {ar: توزيع الموظفين حسب الجنس, en: Employees by gender}
+    format: integer
+    spec: {shape: breakdown, table: employees, group_by: "{gender}", measure: {agg: count}, sort: desc}
+
+  - id: avg_salary
+    name: {ar: متوسط الراتب, en: Average salary}
+    format: currency
+    spec: {shape: scalar, table: employees, measure: {agg: avg, expr: "{salary}"}}
+
+  - id: total_payroll
+    name: {ar: إجمالي الرواتب, en: Total payroll}
+    format: currency
+    spec: {shape: scalar, table: employees, measure: {agg: sum, expr: "{salary}"}}
+
+  - id: avg_salary_by_department
+    name: {ar: متوسط الراتب حسب القسم, en: Average salary by department}
+    format: currency
+    spec: {shape: breakdown, table: employees, group_by: "{department}", measure: {agg: avg, expr: "{salary}"}, sort: desc}
+
+  - id: payroll_by_department
+    name: {ar: الرواتب حسب القسم, en: Payroll by department}
+    format: currency
+    spec: {shape: breakdown, table: employees, group_by: "{department}", measure: {agg: sum, expr: "{salary}"}, sort: desc}
+
+  - id: avg_rating
+    name: {ar: متوسط تقييم الأداء, en: Average performance rating}
+    format: score
+    spec: {shape: scalar, table: employees, measure: {agg: avg, expr: "{rating}"}}
+
+  - id: avg_rating_by_department
+    name: {ar: متوسط التقييم حسب القسم, en: Average rating by department}
+    format: score
+    spec: {shape: breakdown, table: employees, group_by: "{department}", measure: {agg: avg, expr: "{rating}"}, sort: desc}
+
+  - id: top_rated_employees
+    name: {ar: أعلى الموظفين تقييماً, en: Top-rated employees}
+    format: score
+    spec:
+      shape: rank
+      table: employees
+      rank: {columns: ["{employee_id}", "{employee_name}", "{department}"], order_by: "{rating}", direction: desc, limit: 10}
+    alternatives:
+      - shape: rank
+        table: employees
+        rank: {columns: ["{employee_id}", "{department}"], order_by: "{rating}", direction: desc, limit: 10}
+
+  - id: lowest_rated_employees
+    name: {ar: أقل الموظفين تقييماً, en: Lowest-rated employees}
+    format: score
+    spec:
+      shape: rank
+      table: employees
+      rank: {columns: ["{employee_id}", "{employee_name}", "{department}"], order_by: "{rating}", direction: asc, limit: 10}
+    alternatives:
+      - shape: rank
+        table: employees
+        rank: {columns: ["{employee_id}", "{department}"], order_by: "{rating}", direction: asc, limit: 10}
+
+  - id: highest_paid_employees
+    name: {ar: أعلى الموظفين راتباً, en: Highest-paid employees}
+    format: currency
+    spec:
+      shape: rank
+      table: employees
+      rank: {columns: ["{employee_id}", "{employee_name}", "{department}"], order_by: "{salary}", direction: desc, limit: 10}
+
+  - id: avg_age
+    name: {ar: متوسط عمر الموظفين, en: Average employee age}
+    format: number
+    spec: {shape: scalar, table: employees, measure: {agg: avg, expr: "{age}"}}
+
+  - id: hires_by_year
+    name: {ar: التعيينات حسب السنة, en: Hires by year}
+    format: integer
+    spec: {shape: timeseries, table: employees, time: {column: "{hire_date}", grain: year}, measure: {agg: count}}
+
+  - id: total_leave_days
+    name: {ar: إجمالي أيام الإجازات, en: Total leave days}
+    format: integer
+    spec: {shape: scalar, table: leaves, measure: {agg: sum, expr: "{leave_days}"}}
+
+  - id: leave_days_by_type
+    name: {ar: أيام الإجازات حسب النوع, en: Leave days by type}
+    format: integer
+    spec: {shape: breakdown, table: leaves, group_by: "{leave_type}", sort: desc, measure: {agg: sum, expr: "{leave_days}"}}
+
+  - id: leave_days_by_month
+    name: {ar: أيام الإجازات شهرياً, en: Leave days per month}
+    format: integer
+    spec: {shape: timeseries, table: leaves, time: {column: "{leave_start}", grain: month}, measure: {agg: sum, expr: "{leave_days}"}}
+
+  - id: top_leave_takers
+    name: {ar: أكثر الموظفين أخذاً للإجازات, en: Employees with the most leave days}
+    format: integer
+    spec: {shape: breakdown, table: leaves, group_by: "{leave_employee}", sort: desc, limit: 10, measure: {agg: sum, expr: "{leave_days}"}}

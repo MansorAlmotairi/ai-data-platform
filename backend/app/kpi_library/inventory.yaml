@@ -1,0 +1,108 @@
+# KPI library: inventory / warehouse (stock movements in & out, stock on hand).
+
+domain: inventory
+slots:
+  tables:
+    movements: "Stock movements (one row per receipt / issue / transfer)"
+    stock: "Stock on hand snapshot (one row per item / batch / location)"
+  columns:
+    date:          {table: movements, type: date,   desc: "Date of the movement"}
+    item:          {table: movements, type: any,    desc: "Item / product / SKU"}
+    warehouse:     {table: movements, type: any,    desc: "Warehouse / location"}
+    movement_type: {table: movements, type: any,    desc: "Direction of the movement (in / out, receipt / issue)"}
+    quantity:      {table: movements, type: number, desc: "Quantity moved (units)"}
+    unit_cost:     {table: movements, type: number, desc: "Cost of one unit"}
+    value:         {table: movements, type: number, desc: "Value of the movement (quantity x cost)"}
+    stock_item:    {table: stock,     type: any,    desc: "Item / product of the stock row"}
+    stock_qty:     {table: stock,     type: number, desc: "Quantity on hand"}
+    stock_cost:    {table: stock,     type: number, desc: "Unit cost of the stock"}
+    expiry_date:   {table: stock,     type: date,   desc: "Expiry date of the batch"}
+  values:
+    in_type:  {column: movement_type, desc: "The exact movement_type value meaning goods received (IN)"}
+    out_type: {column: movement_type, desc: "The exact movement_type value meaning goods issued / sold (OUT)"}
+
+kpis:
+  - id: units_in
+    name: {ar: الوحدات الواردة, en: Units received}
+    format: integer
+    spec: {shape: scalar, table: movements, measure: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}}
+
+  - id: units_out
+    compare_with: units_out_by_month
+    name: {ar: الوحدات الصادرة, en: Units issued}
+    format: integer
+    spec: {shape: scalar, table: movements, measure: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+
+  - id: net_units
+    name: {ar: صافي حركة المخزون (وارد − صادر), en: Net stock change (in - out)}
+    format: integer
+    spec:
+      shape: scalar
+      table: movements
+      difference:
+        left:  {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}
+        right: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}
+
+  - id: value_in
+    name: {ar: قيمة الوارد, en: Value received}
+    format: currency
+    spec: {shape: scalar, table: movements, measure: {agg: sum, expr: "{value}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}}
+    alternatives:
+      - {shape: scalar, table: movements, measure: {agg: sum, expr: "{quantity} * {unit_cost}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}}
+
+  - id: value_out
+    name: {ar: قيمة الصادر, en: Value issued}
+    format: currency
+    spec: {shape: scalar, table: movements, measure: {agg: sum, expr: "{value}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+    alternatives:
+      - {shape: scalar, table: movements, measure: {agg: sum, expr: "{quantity} * {unit_cost}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+
+  - id: units_out_by_month
+    name: {ar: الوحدات الصادرة شهرياً, en: Units issued per month}
+    format: integer
+    spec: {shape: timeseries, table: movements, time: {column: "{date}", grain: month}, measure: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+
+  - id: net_units_by_item
+    name: {ar: صافي الحركة حسب الصنف, en: Net stock change by item}
+    format: integer
+    spec:
+      shape: breakdown
+      table: movements
+      group_by: "{item}"
+      sort: asc
+      difference:
+        left:  {agg: sum, expr: "{quantity}", group_by: "{item}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}
+        right: {agg: sum, expr: "{quantity}", group_by: "{item}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}
+
+  - id: out_value_by_item
+    name: {ar: قيمة الصادر حسب الصنف, en: Value issued by item}
+    format: currency
+    spec: {shape: breakdown, table: movements, group_by: "{item}", sort: desc, limit: 15,
+           measure: {agg: sum, expr: "{value}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+
+  - id: units_in_by_warehouse
+    name: {ar: الوارد حسب المستودع, en: Units received by warehouse}
+    format: integer
+    spec: {shape: breakdown, table: movements, group_by: "{warehouse}", sort: desc,
+           measure: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$in_type"}]}}
+
+  - id: units_out_by_warehouse
+    name: {ar: الصادر حسب المستودع, en: Units issued by warehouse}
+    format: integer
+    spec: {shape: breakdown, table: movements, group_by: "{warehouse}", sort: desc,
+           measure: {agg: sum, expr: "{quantity}", filters: [{column: "{movement_type}", op: "=", value: "$out_type"}]}}
+
+  - id: stock_units
+    name: {ar: الكمية المتوفرة في المخزون, en: Units on hand}
+    format: integer
+    spec: {shape: scalar, table: stock, measure: {agg: sum, expr: "{stock_qty}"}}
+
+  - id: stock_value
+    name: {ar: قيمة المخزون بالتكلفة, en: Stock value at cost}
+    format: currency
+    spec: {shape: scalar, table: stock, measure: {agg: sum, expr: "{stock_qty} * {stock_cost}"}}
+
+  - id: expiring_batches_by_month
+    name: {ar: الدفعات حسب شهر الانتهاء, en: Batches by expiry month}
+    format: integer
+    spec: {shape: timeseries, table: stock, time: {column: "{expiry_date}", grain: month}, measure: {agg: count}}

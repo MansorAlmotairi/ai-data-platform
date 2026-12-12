@@ -1,0 +1,459 @@
+{
+  "seed": 42,
+  "datasets": [
+    {
+      "file": "retail_sales_ar.csv",
+      "domain": "retail",
+      "language": "ar",
+      "format": {
+        "type": "csv",
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "rows": 19169,
+      "period": [
+        "2024-01-01",
+        "2025-12-31"
+      ],
+      "business_findings": [
+        "المنتج 'عصير برتقال' يُباع بأقل من التكلفة طوال 2025 (خسارة)"
+      ],
+      "errors": [
+        {
+          "type": "missing_value",
+          "column": "الفرع",
+          "ids": [
+            "INV-001715",
+            "INV-001843",
+            "INV-002238",
+            "INV-002530",
+            "INV-002644",
+            "INV-003128",
+            "INV-003675",
+            "INV-003932",
+            "INV-004059",
+            "INV-006358",
+            "INV-007885",
+            "INV-008411",
+            "INV-008725",
+            "INV-009164",
+            "INV-010454",
+            "INV-011337",
+            "INV-011995",
+            "INV-012534",
+            "INV-013200",
+            "INV-014520",
+            "INV-016834",
+            "INV-017073",
+            "INV-017789",
+            "INV-018125",
+            "INV-018464"
+          ]
+        },
+        {
+          "type": "missing_value",
+          "column": "سعر_الوحدة",
+          "ids": [
+            "INV-000155",
+            "INV-001488",
+            "INV-001587",
+            "INV-002546",
+            "INV-002960",
+            "INV-004738",
+            "INV-007618",
+            "INV-010532",
+            "INV-011198",
+            "INV-011513",
+            "INV-012101",
+            "INV-012283",
+            "INV-013054",
+            "INV-014073",
+            "INV-014727",
+            "INV-015533",
+            "INV-015695",
+            "INV-015885",
+            "INV-018413",
+            "INV-018803"
+          ]
+        },
+        {
+          "type": "negative_value",
+          "column": "الكمية",
+          "ids": [
+            "INV-001111",
+            "INV-001442",
+            "INV-003358",
+            "INV-003619",
+            "INV-003841",
+            "INV-006403",
+            "INV-007425",
+            "INV-007745",
+            "INV-009382",
+            "INV-012869",
+            "INV-012946",
+            "INV-013445",
+            "INV-013474",
+            "INV-015007",
+            "INV-015674"
+          ]
+        },
+        {
+          "type": "future_date",
+          "column": "التاريخ",
+          "ids": [
+            "INV-000603",
+            "INV-001393",
+            "INV-002476",
+            "INV-002666",
+            "INV-008696",
+            "INV-009224",
+            "INV-009798",
+            "INV-010469",
+            "INV-010651",
+            "INV-016224"
+          ]
+        },
+        {
+          "type": "calculation_mismatch",
+          "column": "الإجمالي",
+          "rule": "الإجمالي = الكمية × سعر_الوحدة",
+          "ids": [
+            "INV-000971",
+            "INV-003763",
+            "INV-004917",
+            "INV-005068",
+            "INV-005693",
+            "INV-005728",
+            "INV-005933",
+            "INV-006232",
+            "INV-006926",
+            "INV-007033",
+            "INV-009219",
+            "INV-009582",
+            "INV-010224",
+            "INV-010835",
+            "INV-011903",
+            "INV-012187",
+            "INV-012453",
+            "INV-015048",
+            "INV-016215",
+            "INV-016238",
+            "INV-016692",
+            "INV-017833",
+            "INV-018155",
+            "INV-018928",
+            "INV-019037"
+          ]
+        },
+        {
+          "type": "outlier",
+          "column": "سعر_الوحدة",
+          "ids": [
+            "INV-002199",
+            "INV-004573",
+            "INV-008469",
+            "INV-014206",
+            "INV-014440",
+            "INV-016003",
+            "INV-019006",
+            "INV-019011"
+          ]
+        },
+        {
+          "type": "invalid_type",
+          "column": "الكمية",
+          "expected": "number",
+          "ids": [
+            "INV-001983",
+            "INV-008745",
+            "INV-015850",
+            "INV-016557",
+            "INV-016837",
+            "INV-017551"
+          ]
+        },
+        {
+          "type": "duplicate_row",
+          "column": null,
+          "ids": [
+            "INV-000130",
+            "INV-004487",
+            "INV-006341",
+            "INV-006392",
+            "INV-006892",
+            "INV-006897",
+            "INV-007113",
+            "INV-007204",
+            "INV-007809",
+            "INV-008327",
+            "INV-008583",
+            "INV-009330",
+            "INV-009393",
+            "INV-009431",
+            "INV-010914",
+            "INV-011159",
+            "INV-012223",
+            "INV-012358",
+            "INV-013119",
+            "INV-013766",
+            "INV-014746",
+            "INV-015046",
+            "INV-015461",
+            "INV-015680",
+            "INV-016242",
+            "INV-016360",
+            "INV-016680",
+            "INV-016690",
+            "INV-017997",
+            "INV-018655"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "hospital_en.xlsx",
+      "domain": "healthcare",
+      "language": "en",
+      "format": {
+        "type": "xlsx",
+        "sheets": [
+          "visits",
+          "staff"
+        ]
+      },
+      "relations": [
+        {
+          "from_": "visits.attending_doctor_id",
+          "to": "staff.staff_id"
+        }
+      ],
+      "rows": {
+        "visits": 12010,
+        "staff": 155
+      },
+      "period": [
+        "2025-01-01",
+        "2025-12-31"
+      ],
+      "business_findings": [
+        "Emergency is the busiest department by visit volume",
+        "Surgery and Cardiology have the highest cost per visit"
+      ],
+      "errors": {
+        "visits": [
+          {
+            "type": "date_order",
+            "column": "discharge_date",
+            "rule": "discharge_date >= admission_date",
+            "ids": [
+              "V000134",
+              "V002224",
+              "V003374",
+              "V004598",
+              "V004690",
+              "V005253",
+              "V005288",
+              "V005330",
+              "V007397",
+              "V008195",
+              "V009116",
+              "V009161"
+            ]
+          },
+          {
+            "type": "out_of_range",
+            "column": "age",
+            "rule": "0 <= age <= 120",
+            "ids": [
+              "V002781",
+              "V004179",
+              "V006486",
+              "V006543",
+              "V006800",
+              "V009263",
+              "V010243",
+              "V010494"
+            ]
+          },
+          {
+            "type": "missing_value",
+            "column": "department",
+            "ids": [
+              "V001381",
+              "V001700",
+              "V002487",
+              "V003439",
+              "V005723",
+              "V006365",
+              "V006598",
+              "V006753",
+              "V007102",
+              "V007218",
+              "V007711",
+              "V010827",
+              "V011147",
+              "V011284",
+              "V011291"
+            ]
+          },
+          {
+            "type": "referential_integrity",
+            "column": "attending_doctor_id",
+            "rule": "attending_doctor_id must exist in staff.staff_id",
+            "ids": [
+              "V001039",
+              "V001047",
+              "V002304",
+              "V005456",
+              "V005935",
+              "V006622",
+              "V008303",
+              "V009715",
+              "V011078"
+            ]
+          },
+          {
+            "type": "negative_value",
+            "column": "total_cost",
+            "ids": [
+              "V001711",
+              "V002118",
+              "V002211",
+              "V002388",
+              "V005638",
+              "V006044",
+              "V006587"
+            ]
+          },
+          {
+            "type": "calculation_mismatch",
+            "column": "length_of_stay_days",
+            "rule": "length_of_stay_days = discharge_date - admission_date",
+            "ids": [
+              "V000993",
+              "V001145",
+              "V001168",
+              "V003932",
+              "V003942",
+              "V006017",
+              "V006551",
+              "V007536",
+              "V008237",
+              "V011908"
+            ],
+            "note": "The 12 date_order rows also break this rule; they are listed under date_order only."
+          },
+          {
+            "type": "duplicate_row",
+            "column": null,
+            "ids": [
+              "V003372",
+              "V006177",
+              "V006399",
+              "V008229",
+              "V009205",
+              "V009913",
+              "V010158",
+              "V010825",
+              "V011670",
+              "V011886"
+            ]
+          }
+        ],
+        "staff": [
+          {
+            "type": "missing_value",
+            "column": "monthly_salary",
+            "ids": [
+              "S024",
+              "S085"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "hr_employees_ar.csv",
+      "domain": "hr",
+      "language": "ar",
+      "format": {
+        "type": "csv",
+        "encoding": "cp1256",
+        "delimiter": ";"
+      },
+      "rows": 510,
+      "business_findings": [
+        "تقنية المعلومات لديها أعلى متوسط رواتب"
+      ],
+      "errors": [
+        {
+          "type": "duplicate_key",
+          "column": "الرقم_الوظيفي",
+          "ids": [
+            "E1082",
+            "E1186",
+            "E1255",
+            "E1283",
+            "E1407"
+          ]
+        },
+        {
+          "type": "negative_or_zero_value",
+          "column": "الراتب_الشهري",
+          "ids": [
+            "E1134",
+            "E1330",
+            "E1396",
+            "E1424"
+          ]
+        },
+        {
+          "type": "out_of_range",
+          "column": "تقييم_الأداء",
+          "rule": "1 <= التقييم <= 5",
+          "ids": [
+            "E1075",
+            "E1179",
+            "E1296",
+            "E1352",
+            "E1369",
+            "E1375"
+          ]
+        },
+        {
+          "type": "future_date",
+          "column": "تاريخ_التعيين",
+          "ids": [
+            "E1102",
+            "E1335",
+            "E1394"
+          ]
+        },
+        {
+          "type": "missing_value",
+          "column": "القسم",
+          "ids": [
+            "E1057",
+            "E1074",
+            "E1119",
+            "E1125",
+            "E1240",
+            "E1338",
+            "E1341",
+            "E1432"
+          ]
+        },
+        {
+          "type": "out_of_range",
+          "column": "العمر",
+          "rule": "العمر >= 18",
+          "ids": [
+            "E1011",
+            "E1087",
+            "E1097"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+# KPI library: hospitals / clinics.
+
+domain: healthcare
+slots:
+  tables:
+    visits: "Patient visits / admissions / encounters (one row per visit)"
+    staff:  "Medical staff (one row per staff member)"
+  columns:
+    visit_date:       {table: visits, type: date,   desc: "Admission / visit date"}
+    discharge_date:   {table: visits, type: date,   desc: "Discharge date"}
+    department:       {table: visits, type: any,    desc: "Department / ward / clinic of the visit"}
+    patient:          {table: visits, type: any,    desc: "Patient id"}
+    doctor:           {table: visits, type: any,    desc: "Attending doctor id"}
+    diagnosis:        {table: visits, type: any,    desc: "Diagnosis"}
+    visit_cost:       {table: visits, type: number, desc: "Cost / bill of the visit"}
+    length_of_stay:   {table: visits, type: number, desc: "Length of stay in days"}
+    patient_age:      {table: visits, type: number, desc: "Patient age"}
+    patient_gender:   {table: visits, type: any,    desc: "Patient gender"}
+    visit_type:       {table: visits, type: any,    desc: "Visit type (inpatient / outpatient / emergency)"}
+    staff_id:         {table: staff,  type: any,    desc: "Staff member id"}
+    staff_role:       {table: staff,  type: any,    desc: "Job role (doctor, nurse, ...)"}
+    staff_department: {table: staff,  type: any,    desc: "Department of the staff member"}
+    staff_salary:     {table: staff,  type: number, desc: "Salary"}
+    visit_status:     {table: visits, type: any,    desc: "Appointment / visit status (attended, no-show, cancelled)"}
+    wait_minutes:     {table: visits, type: number, desc: "Waiting time in minutes"}
+  values:
+    doctor_role: {column: staff_role, desc: "The exact value of the staff role column that means doctor / physician"}
+    nurse_role:  {column: staff_role, desc: "The exact value of the staff role column that means nurse"}
+    attended_status: {column: visit_status, desc: "The exact visit_status value meaning the patient attended / visit completed"}
+    no_show_status:  {column: visit_status, desc: "The exact visit_status value meaning the patient did not show up"}
+
+kpis:
+  - id: total_visits
+    compare_with: visits_by_month
+    name: {ar: إجمالي الزيارات, en: Total visits}
+    format: integer
+    spec: {shape: scalar, table: visits, measure: {agg: count}}
+
+  - id: unique_patients
+    name: {ar: عدد المرضى, en: Unique patients}
+    format: integer
+    spec: {shape: scalar, table: visits, measure: {agg: count_distinct, expr: "{patient}"}}
+
+  - id: visits_by_department
+    name: {ar: الزيارات حسب القسم, en: Visits by department}
+    format: integer
+    spec: {shape: breakdown, table: visits, group_by: "{department}", measure: {agg: count}, sort: desc}
+
+  - id: visits_by_month
+    name: {ar: الزيارات الشهرية, en: Monthly visits}
+    format: integer
+    spec: {shape: timeseries, table: visits, time: {column: "{visit_date}", grain: month}, measure: {agg: count}}
+
+  - id: avg_length_of_stay
+    name: {ar: متوسط مدة الإقامة (أيام), en: Average length of stay (days)}
+    format: days
+    spec: {shape: scalar, table: visits, measure: {agg: avg, expr: "{length_of_stay}"}}
+
+  - id: avg_los_by_department
+    name: {ar: متوسط مدة الإقامة حسب القسم, en: Average length of stay by department}
+    format: days
+    spec: {shape: breakdown, table: visits, group_by: "{department}", measure: {agg: avg, expr: "{length_of_stay}"}, sort: desc}
+
+  - id: total_revenue
+    name: {ar: إجمالي تكلفة الزيارات, en: Total visit charges}
+    format: currency
+    spec: {shape: scalar, table: visits, measure: {agg: sum, expr: "{visit_cost}"}}
+
+  - id: avg_cost_per_visit
+    name: {ar: متوسط تكلفة الزيارة, en: Average cost per visit}
+    format: currency
+    spec: {shape: scalar, table: visits, measure: {agg: avg, expr: "{visit_cost}"}}
+
+  - id: cost_by_department
+    name: {ar: التكلفة حسب القسم, en: Charges by department}
+    format: currency
+    spec: {shape: breakdown, table: visits, group_by: "{department}", measure: {agg: sum, expr: "{visit_cost}"}, sort: desc}
+
+  - id: avg_cost_by_department
+    name: {ar: متوسط تكلفة الزيارة حسب القسم, en: Average cost per visit by department}
+    format: currency
+    spec: {shape: breakdown, table: visits, group_by: "{department}", measure: {agg: avg, expr: "{visit_cost}"}, sort: desc}
+
+  - id: top_diagnoses
+    name: {ar: أكثر التشخيصات شيوعاً, en: Most common diagnoses}
+    format: integer
+    spec: {shape: breakdown, table: visits, group_by: "{diagnosis}", measure: {agg: count}, sort: desc, limit: 10}
+
+  - id: visits_by_type
+    name: {ar: الزيارات حسب النوع, en: Visits by type}
+    format: integer
+    spec: {shape: breakdown, table: visits, group_by: "{visit_type}", measure: {agg: count}, sort: desc}
+
+  - id: visits_by_gender
+    name: {ar: الزيارات حسب الجنس, en: Visits by gender}
+    format: integer
+    spec: {shape: breakdown, table: visits, group_by: "{patient_gender}", measure: {agg: count}, sort: desc}
+
+  - id: avg_patient_age
+    name: {ar: متوسط عمر المرضى, en: Average patient age}
+    format: number
+    spec: {shape: scalar, table: visits, measure: {agg: avg, expr: "{patient_age}"}}
+
+  - id: staff_total
+    name: {ar: إجمالي الكادر, en: Total staff}
+    format: integer
+    spec: {shape: scalar, table: staff, measure: {agg: count}}
+
+  - id: staff_by_role
+    name: {ar: الكادر حسب الوظيفة, en: Staff by role}
+    format: integer
+    spec: {shape: breakdown, table: staff, group_by: "{staff_role}", measure: {agg: count}, sort: desc}
+
+  - id: staff_by_department
+    name: {ar: الكادر حسب القسم, en: Staff by department}
+    format: integer
+    spec: {shape: breakdown, table: staff, group_by: "{staff_department}", measure: {agg: count}, sort: desc}
+
+  - id: doctors_by_department
+    name: {ar: عدد الأطباء في كل قسم, en: Doctors per department}
+    format: integer
+    spec:
+      shape: breakdown
+      table: staff
+      group_by: "{staff_department}"
+      filters: [{column: "{staff_role}", op: "=", value: "$doctor_role"}]
+      measure: {agg: count}
+      sort: desc
+
+  - id: visits_per_doctor_by_department
+    name: {ar: ضغط العمل - زيارات لكل طبيب حسب القسم, en: Workload - visits per doctor by department}
+    format: number
+    spec:
+      shape: breakdown
+      table: visits
+      group_by: "{department}"
+      sort: desc
+      ratio:
+        numerator: {agg: count}
+        denominator: {agg: count, table: staff, group_by: "{staff_department}",
+                      filters: [{column: "{staff_role}", op: "=", value: "$doctor_role"}]}
+
+  - id: visits_per_staff_by_department
+    name: {ar: ضغط العمل - زيارات لكل موظف حسب القسم, en: Workload - visits per staff member by department}
+    format: number
+    spec:
+      shape: breakdown
+      table: visits
+      group_by: "{department}"
+      sort: desc
+      ratio:
+        numerator: {agg: count}
+        denominator: {agg: count, table: staff, group_by: "{staff_department}"}
+
+  - id: monthly_payroll
+    name: {ar: إجمالي رواتب الكادر, en: Total staff payroll}
+    format: currency
+    spec: {shape: scalar, table: staff, measure: {agg: sum, expr: "{staff_salary}"}}
+
+  - id: no_show_rate
+    name: {ar: نسبة عدم الحضور, en: No-show rate}
+    format: percent
+    spec:
+      shape: scalar
+      table: visits
+      ratio:
+        numerator: {agg: count, filters: [{column: "{visit_status}", op: "=", value: "$no_show_status"}]}
+        denominator: {agg: count}
+        scale: 100
+
+  - id: attended_revenue
+    name: {ar: إيرادات الزيارات المكتملة, en: Revenue from attended visits}
+    format: currency
+    spec: {shape: scalar, table: visits, filters: [{column: "{visit_status}", op: "=", value: "$attended_status"}], measure: {agg: sum, expr: "{visit_cost}"}}
+
+  - id: avg_wait_minutes
+    name: {ar: متوسط مدة الانتظار (دقائق), en: Average waiting time (minutes)}
+    format: number
+    spec: {shape: scalar, table: visits, measure: {agg: avg, expr: "{wait_minutes}"}}
+
+  - id: avg_wait_by_doctor
+    name: {ar: متوسط الانتظار حسب الطبيب, en: Average waiting time by doctor}
+    format: number
+    spec: {shape: breakdown, table: visits, group_by: "{doctor}", sort: desc, measure: {agg: avg, expr: "{wait_minutes}"}}
+
+  - id: no_show_rate_by_department
+    name: {ar: نسبة عدم الحضور حسب القسم, en: No-show rate by department}
+    format: percent
+    spec:
+      shape: breakdown
+      table: visits
+      group_by: "{department}"
+      sort: desc
+      ratio:
+        numerator: {agg: count, group_by: "{department}", filters: [{column: "{visit_status}", op: "=", value: "$no_show_status"}]}
+        denominator: {agg: count, group_by: "{department}"}
+        scale: 100

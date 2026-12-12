@@ -1,0 +1,76 @@
+# KPI library: education (students, grades / scores, attendance).
+
+domain: education
+slots:
+  tables:
+    grades: "Grades / results (one row per student per subject or exam)"
+  columns:
+    student:    {table: grades, type: any,    desc: "Student id"}
+    gender:     {table: grades, type: any,    desc: "Student gender"}
+    grade_level: {table: grades, type: any,   desc: "Grade / year / class level"}
+    section:    {table: grades, type: any,    desc: "Section / class group / school"}
+    subject:    {table: grades, type: any,    desc: "Subject / course / exam"}
+    score:      {table: grades, type: number, desc: "Score / mark (e.g. out of 100)"}
+    attendance: {table: grades, type: number, desc: "Attendance rate / percentage"}
+    term:       {table: grades, type: any,    desc: "Term / semester"}
+  values: {}
+
+kpis:
+  - id: students_count
+    name: {ar: عدد الطلاب, en: Students}
+    format: integer
+    spec: {shape: scalar, table: grades, measure: {agg: count_distinct, expr: "{student}"}}
+
+  - id: avg_score
+    name: {ar: متوسط الدرجات, en: Average score}
+    format: number
+    spec: {shape: scalar, table: grades, measure: {agg: avg, expr: "{score}"}}
+
+  - id: pass_rate
+    name: {ar: نسبة النجاح (50 فأكثر), en: Pass rate (50 or more)}
+    format: percent
+    spec:
+      shape: scalar
+      table: grades
+      ratio:
+        numerator: {agg: count, expr: "{score}", filters: [{column: "{score}", op: ">=", value: 50}]}
+        denominator: {agg: count, expr: "{score}"}
+        scale: 100
+
+  - id: avg_score_by_subject
+    name: {ar: متوسط الدرجات حسب المادة, en: Average score by subject}
+    format: number
+    spec: {shape: breakdown, table: grades, group_by: "{subject}", sort: desc, measure: {agg: avg, expr: "{score}"}}
+
+  - id: pass_rate_by_subject
+    name: {ar: نسبة النجاح حسب المادة, en: Pass rate by subject}
+    format: percent
+    spec:
+      shape: breakdown
+      table: grades
+      group_by: "{subject}"
+      sort: asc
+      ratio:
+        numerator: {agg: count, expr: "{score}", group_by: "{subject}", filters: [{column: "{score}", op: ">=", value: 50}]}
+        denominator: {agg: count, expr: "{score}", group_by: "{subject}"}
+        scale: 100
+
+  - id: avg_score_by_section
+    name: {ar: متوسط الدرجات حسب الشعبة, en: Average score by section}
+    format: number
+    spec: {shape: breakdown, table: grades, group_by: "{section}", sort: desc, measure: {agg: avg, expr: "{score}"}}
+
+  - id: avg_score_by_grade
+    name: {ar: متوسط الدرجات حسب الصف, en: Average score by grade}
+    format: number
+    spec: {shape: breakdown, table: grades, group_by: "{grade_level}", sort: desc, measure: {agg: avg, expr: "{score}"}}
+
+  - id: avg_score_by_gender
+    name: {ar: متوسط الدرجات حسب الجنس, en: Average score by gender}
+    format: number
+    spec: {shape: breakdown, table: grades, group_by: "{gender}", sort: desc, measure: {agg: avg, expr: "{score}"}}
+
+  - id: avg_attendance
+    name: {ar: متوسط نسبة الحضور, en: Average attendance}
+    format: percent
+    spec: {shape: scalar, table: grades, measure: {agg: avg, expr: "{attendance}"}}
