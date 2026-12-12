@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" width="220" alt="Majhar logo"></p>
+<p align="center"><img src="docs/logo.png" width="220" alt="Mijhar logo"></p>
 
 # مِجهر · Mijhar
 
