@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="96" alt="Mijhar logo"></p>
+
 # مِجهر · Mijhar
 
 منصة تحليل البيانات بوكلاء الذكاء الاصطناعي · AI-agent data analysis platform

@@ -102,8 +102,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
 .logo svg { width: 28px; height: 28px; display: block; }
-.logo rect { fill: var(--primary); }
-.logo path { fill: #fff; }
+.logo .logo-bg { fill: var(--primary); }
 .topbar nav { display: flex; align-items: center; gap: 4px; }
 .topbar nav a { color: var(--muted); padding: 6px 12px; border-radius: 8px; }
 .topbar nav a.active { color: var(--primary); background: var(--primary-soft); }
@@ -488,7 +487,7 @@ table.review input:not([type="checkbox"]) { width: 150px; }
 }
 .side-brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; color: var(--side-strong); font-weight: 700; white-space: nowrap; }
 .side-brand .logo svg { width: 30px; height: 30px; }
-.side-brand .logo rect { fill: #338ced; }
+.side-brand .logo .logo-bg { fill: #338ced; }
 .side-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .side-item {
   display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border-radius: 8px; color: var(--side-text);

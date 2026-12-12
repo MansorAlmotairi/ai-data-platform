@@ -94,7 +94,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <aside className="side" aria-label={T.menu}>
         <Link to="/" className="side-brand">
           <span className="logo" aria-hidden>
-            <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" /><path d="M8 24V16h4v8zM14 24V10h4v14zM20 24V6h4v18z" /></svg>
+            <svg viewBox="0 0 32 32">{/* a microscope over a bar chart: looking closely at the data */}<rect className="logo-bg" width="32" height="32" rx="8" /><g fill="#9fd0ff"><rect x="18" y="15" width="3.6" height="11" rx=".8" /><rect x="23" y="9" width="3.6" height="17" rx=".8" /><rect x="13" y="19" width="3.6" height="7" rx=".8" /></g><g fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 26.5h16" /><path d="M12 26.5v-3" /><path d="M8 20.5h8" /><path d="M15.5 9.5c5 1.5 5.5 9.5 1 12.5" /></g><g fill="#fff"><rect x="9.2" y="4" width="4.2" height="12" rx="1.2" transform="rotate(-22 11.3 10)" /><rect x="7.6" y="3.2" width="5.4" height="2.4" rx="1" transform="rotate(-22 10.3 4.4)" /></g></svg>
           </span>
           <span className="side-label">{t("app.title")}</span>
         </Link>
