@@ -101,8 +101,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
   background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 24px;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
-.logo svg { width: 28px; height: 28px; display: block; }
-.logo .logo-bg { fill: var(--primary); }
+.logo img { width: 28px; height: 28px; display: block; border-radius: 7px; }
 .topbar nav { display: flex; align-items: center; gap: 4px; }
 .topbar nav a { color: var(--muted); padding: 6px 12px; border-radius: 8px; }
 .topbar nav a.active { color: var(--primary); background: var(--primary-soft); }
@@ -486,8 +485,7 @@ table.review input:not([type="checkbox"]) { width: 150px; }
   border-inline-end: 1px solid var(--side-border); overflow: hidden; z-index: 30;
 }
 .side-brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; color: var(--side-strong); font-weight: 700; white-space: nowrap; }
-.side-brand .logo svg { width: 30px; height: 30px; }
-.side-brand .logo .logo-bg { fill: #338ced; }
+.side-brand .logo img { width: 30px; height: 30px; }
 .side-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .side-item {
   display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border-radius: 8px; color: var(--side-text);
